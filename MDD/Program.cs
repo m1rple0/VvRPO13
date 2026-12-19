@@ -68,7 +68,11 @@ static class Program
                 {
                     Console.WriteLine("Введите номера двух игроков, каждый с новой строки.");
                     if (int.TryParse(Console.ReadLine(), out int a) && int.TryParse(Console.ReadLine(), out int b))
+                        {
+                        if (a < 1 || b < 1 || a > game.Players.Count || b > game.Players.Count)
+                            throw new ArgumentException("Номер игрока не найден.");
                         Console.WriteLine(game.Play(game.Players[a - 1], game.Players[b - 1]));
+                    }
                 }
             }
             catch (ArgumentException error) { Console.WriteLine(error.Message); }
