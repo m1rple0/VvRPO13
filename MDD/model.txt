@@ -1,0 +1,5 @@
+﻿Player
+string Name
+int Games
+int Wins
+int Draws

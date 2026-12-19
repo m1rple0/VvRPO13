@@ -27,6 +27,15 @@ public class FormTests
         Assert.That(pc.Controls.OfType<ComboBox>().Count(), Is.EqualTo(7));
         using var bitmap = new Bitmap(plot.Width, plot.Height);
         plot.DrawToBitmap(bitmap, plot.Bounds with { X = 0, Y = 0 });
+        if (Environment.GetEnvironmentVariable("SAVE_FORMS") == "1")
+        {
+            foreach (Form form in new Form[] { staff, pc, table, plot })
+            {
+                using var image = new Bitmap(form.Width, form.Height);
+                form.DrawToBitmap(image, new Rectangle(0, 0, form.Width, form.Height));
+                image.Save(form.GetType().Name + ".png");
+            }
+        }
     }
 
     [Test]
@@ -50,3 +59,4 @@ public class FormTests
         Assert.That(notifications, Is.EqualTo(2));
     }
 }
+

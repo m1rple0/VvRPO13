@@ -1,0 +1,67 @@
+﻿\documentclass[14pt,a4paper]{extarticle}
+\usepackage[margin=22mm,left=29mm,right=17mm]{geometry}
+\usepackage{fontspec,polyglossia,tikz,graphicx,booktabs,tabularx,fancyvrb}
+\setmainfont{Times New Roman}
+\setmonofont{Consolas}
+\setdefaultlanguage{russian}
+\usetikzlibrary{arrows.meta,shapes.geometric}
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{5pt}
+\linespread{1.22}
+\sloppy
+\pagestyle{plain}
+\newcommand{\page}[1]{\clearpage\section*{#1}}
+\newcommand{\pic}[2]{\begin{center}\includegraphics[width=#1\linewidth]{#2}\end{center}}
+\newcommand{\code}[3]{\VerbatimInput[fontsize=\footnotesize,firstline=#2,lastline=#3]{#1}}
+\newenvironment{diagram}{\begin{center}\begin{tikzpicture}[font=\small,box/.style={draw,align=center,minimum height=1.1cm,fill=black!4},>=Stealth]}{\end{tikzpicture}\end{center}}
+\begin{document}
+\thispagestyle{empty}
+\begin{center}
+Министерство науки и высшего образования Российской Федерации\\
+Волгоградский государственный технический университет\\
+Кафедра «Электронно-вычислительные машины и системы»
+\vfill
+{\Large\bfseries Дополнительная работа MDD}\par
+по дисциплине «Введение в разработку программного обеспечения»\par
+\vspace{1cm}
+{\large\bfseries Моделирование игры в кости}\par
+Вариант № 13
+\end{center}
+\vfill
+\hspace{6.5cm}\begin{minipage}{9cm}
+Выполнил студент группы ИВТ-460\\Кудимов Я. Ф.\\[1cm]
+Проверил \hrulefill
+\end{minipage}
+\vfill
+\begin{center}Волгоград, 2026\end{center}
+
+\page{1. Прецеденты игры}
+Первый прецедент — регистрация. Оператор вводит имя, программа убирает пробелы по краям и проверяет уникальность без учёта регистра. Пустое и повторное имя отклоняются. После регистрации доступны номер игрока и начальные нулевые показатели.
+
+Второй прецедент — партия. Оператор выбирает двух разных участников по номерам. Каждый бросает одну кость. Большее значение приносит победу, при равенстве засчитывается ничья. Статистика хранится до выхода из программы.
+
+\begin{diagram}
+\foreach \x/\t in {0/Program,4/Game,8/Player A,12/Player B}{
+\node[box] at (\x,0){\t};
+\draw[dashed](\x,-.55)--(\x,-4.8);}
+\draw[->](0,-1.2)--node[above]{Play(a,b)}(4,-1.2);
+\draw[->](4,-2.1)--node[above]{Record(a,b)}(8,-2.1);
+\draw[->](4,-3.1)--node[above]{Record(b,a)}(12,-3.1);
+\draw[dashed,->](4,-4.1)--node[above]{результат}(0,-4.1);
+\end{diagram}
+
+Третий прецедент — просмотр статистики. В контрольном запуске Ivan и Oleg получили по два очка. У каждого отображена одна партия, одна ничья и ноль побед. Проверка повторного выбора одного участника должна завершаться до изменения статистики.
+
+\page{2. От модели к коду}
+\begin{diagram}
+\node[box](g) at (0,0){Game\\Players\\Add(name)\\Play(first, second)};
+\node[box](p) at (8,0){Player\\Name, Games\\Wins, Draws\\Record(score, other)};
+\draw[{Diamond[open]}-](g)--node[above,pos=.2]{1}node[above,pos=.8]{0..*}(p);
+\end{diagram}
+В файле model.txt задано имя класса и четыре свойства. Сценарий model.py формирует часть класса Player со свойствами. Вторая часть содержит написанные вручную конструктор и метод Record. Ключевое слово partial позволяет повторить генерацию без потери логики игры.
+
+После генерации сценарий читает объявления из Player.cs и Program.cs и записывает диаграмму Dice.puml. Применяется упрощённый разбор строк для принятого оформления кода. Связь между участниками и игрой задана в сценарии явно.
+
+Для кадрового проекта аналогичные шаги описаны в разделах о сохранении карточки и построении отчёта. В первом случае требуется передать сотрудника хранилищу и оповестить форму, во втором — собрать строки по отделам и применить сортировку. Версии модели и реализации сохранены в Git.
+\end{document}
+

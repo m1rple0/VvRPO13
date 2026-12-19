@@ -5,7 +5,8 @@
         if (width < 0)
             throw new ArgumentOutOfRangeException(nameof(width));
 
-        string[] words = text.Split((char[])null, StringSplitOptions.RemoveEmptyEntries);
+        string[] words = text.Split((char[])null,
+            StringSplitOptions.RemoveEmptyEntries);
         string line = string.Join(" ", words);
         if (line.Length >= width)
             return line;

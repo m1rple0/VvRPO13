@@ -1,0 +1,63 @@
+﻿\documentclass[14pt,a4paper]{extarticle}
+\usepackage[margin=22mm,left=29mm,right=17mm]{geometry}
+\usepackage{fontspec,polyglossia,tikz,graphicx,booktabs,tabularx,fancyvrb}
+\setmainfont{Times New Roman}
+\setmonofont{Consolas}
+\setdefaultlanguage{russian}
+\usetikzlibrary{arrows.meta,shapes.geometric}
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{5pt}
+\linespread{1.22}
+\sloppy
+\pagestyle{plain}
+\newcommand{\page}[1]{\clearpage\section*{#1}}
+\newcommand{\pic}[2]{\begin{center}\includegraphics[width=#1\linewidth]{#2}\end{center}}
+\newcommand{\code}[3]{\VerbatimInput[fontsize=\footnotesize,firstline=#2,lastline=#3]{#1}}
+\newenvironment{diagram}{\begin{center}\begin{tikzpicture}[font=\small,box/.style={draw,align=center,minimum height=1.1cm,fill=black!4},>=Stealth]}{\end{tikzpicture}\end{center}}
+\begin{document}
+\thispagestyle{empty}
+\begin{center}
+Министерство науки и высшего образования Российской Федерации\\
+Волгоградский государственный технический университет\\
+Кафедра «Электронно-вычислительные машины и системы»
+\vfill
+{\Large\bfseries Лабораторная работа № 3}\par
+по дисциплине «Введение в разработку программного обеспечения»\par
+\vspace{1cm}
+{\large\bfseries Наблюдатель. Таблица и график косинуса}\par
+Вариант № 13
+\end{center}
+\vfill
+\hspace{6.5cm}\begin{minipage}{9cm}
+Выполнил студент группы ИВТ-460\\Кудимов Я. Ф.\\[1cm]
+Проверил \hrulefill
+\end{minipage}
+\vfill
+\begin{center}Волгоград, 2026\end{center}
+
+\page{1. Связь между окнами и моделью}
+Задача варианта 13 — одновременно вывести результат одного расчёта в двух окнах. В первом окне показана таблица значений косинуса, во втором — ломаная через рассчитанные точки.
+
+\begin{diagram}
+\node[box](c) at (4,0){Cosine\\Calculate(step)\\Changed};
+\node[box](t) at (0,-3){TableWindow\\шаг, таблица};
+\node[box](p) at (8,-3){PlotWindow\\OnPaint()};
+\draw[->](t.north west) |- node[above,pos=.72]{Calculate}(c.west);
+\draw[dashed,->](c)--node[right]{событие}(t);
+\draw[dashed,->](c)--node[right]{событие}(p);
+\end{diagram}
+Модель Cosine формирует список объектов Sample. В каждой точке хранятся угол в градусах и значение функции. Для вычисления аргумент переводится в радианы по формуле $x=\alpha\pi/180$. Для конца периода явно добавляется точка $(360,1)$, даже если шаг не делит 360 нацело.
+
+Окна подписываются на событие Changed до первого расчёта. Таблица меняет источник данных. График сохраняет полученную ссылку и вызывает Invalidate, после чего при перерисовке переводит координаты в пиксели. Модель не создаёт окна и не обращается к элементам управления.
+
+\page{2. Результаты}
+\begin{center}
+\includegraphics[width=.37\linewidth]{TableWindow.png}\hfill
+\includegraphics[width=.6\linewidth]{PlotWindow.png}
+\end{center}
+При шаге $30^\circ$ получено 13 строк, включая обе границы периода. В точках $0^\circ$, $180^\circ$ и $360^\circ$ значения равны соответственно 1, $-1$ и 1. При шаге $7^\circ$ получено 53 точки, последняя соответствует $360^\circ$.
+
+Тест TwoSubscribers подписывает два независимых обработчика и сравнивает полученные ссылки. Проверка подтверждает, что подписчики получили один список. Тест OpenForms открывает окна, проверяет число строк и отрисовывает график в растровое изображение.
+
+В курсовом проекте тот же механизм применён для обновления отчёта после изменения карточки. Там событие не передаёт список, поскольку фильтр по отделу задаётся на форме.
+\end{document}

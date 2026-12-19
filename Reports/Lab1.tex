@@ -1,0 +1,69 @@
+﻿\documentclass[14pt,a4paper]{extarticle}
+\usepackage[margin=22mm,left=29mm,right=17mm]{geometry}
+\usepackage{fontspec,polyglossia,tikz,graphicx,booktabs,tabularx,fancyvrb}
+\setmainfont{Times New Roman}
+\setmonofont{Consolas}
+\setdefaultlanguage{russian}
+\usetikzlibrary{arrows.meta,shapes.geometric}
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{5pt}
+\linespread{1.22}
+\sloppy
+\pagestyle{plain}
+\newcommand{\page}[1]{\clearpage\section*{#1}}
+\newcommand{\pic}[2]{\begin{center}\includegraphics[width=#1\linewidth]{#2}\end{center}}
+\newcommand{\code}[3]{\VerbatimInput[fontsize=\footnotesize,firstline=#2,lastline=#3]{#1}}
+\newenvironment{diagram}{\begin{center}\begin{tikzpicture}[font=\small,box/.style={draw,align=center,minimum height=1.1cm,fill=black!4},>=Stealth]}{\end{tikzpicture}\end{center}}
+\begin{document}
+\thispagestyle{empty}
+\begin{center}
+Министерство науки и высшего образования Российской Федерации\\
+Волгоградский государственный технический университет\\
+Кафедра «Электронно-вычислительные машины и системы»
+\vfill
+{\Large\bfseries Лабораторная работа № 1}\par
+по дисциплине «Введение в разработку программного обеспечения»\par
+\vspace{1cm}
+{\large\bfseries Расчёт стоимости конфигурации ПК}\par
+Вариант № 13
+\end{center}
+\vfill
+\hspace{6.5cm}\begin{minipage}{9cm}
+Выполнил студент группы ИВТ-460\\Кудимов Я. Ф.\\[1cm]
+Проверил \hrulefill
+\end{minipage}
+\vfill
+\begin{center}Волгоград, 2026\end{center}
+
+\page{1. Задача и структура программы}
+Цель работы — разделить интерфейс, вычисления и доступ к данным в приложении с простым расчётом. Вариант 13 предусматривает выбор комплектующих из базы и определение стоимости конфигурации. Реализована сразу трёхслойная версия на C\# с WinForms и SQLite.
+
+\begin{diagram}
+\node[box](a) at (0,0){Program\\Main()};
+\node[box](b) at (5,0){ComputerForm\\Calculate()};
+\node[box](c) at (10,0){Configuration\\Total(parts)};
+\node[box](d) at (0,-2.5){Catalog\\Load(file)};
+\node[box](p) at (5,-2.5){Part\\Name, Price\\Category, Socket};
+\draw[->](a)--(b);
+\draw[->](a)--(d);
+\draw[->](b)--(c);
+\draw[->](b)--(p);
+\draw[->](c)--(p);
+\draw[->](d)--(p);
+\end{diagram}
+
+Каталог содержит семь категорий по две позиции. Метод Load при первом запуске создаёт таблицу Part в файле parts.db. Ключом служит название модели. Команда INSERT OR IGNORE позволяет повторно открыть каталог без дублирования строк.
+
+После загрузки форма группирует детали по категории и создаёт по одному списку для каждой группы. При смене выбора метод Calculate собирает выбранные объекты и передаёт их в Total. Расчёт не зависит от состояния окна и может выполняться на тестовой базе в памяти.
+
+У процессора и платы проверяется совпадение сокетов. Остальные детали предлагаются из заранее подобранного списка. Проверка габаритов и расчёт мощности блока питания в модель не включены. Цены учебные.
+
+\page{2. Проверка результата}
+\pic{.9}{ComputerForm.png}
+
+Для исходного набора используются процессор за 9\,500 рублей, плата за 8\,500, память за 4\,000, видеокарта за 21\,000, накопитель за 3\,500, блок питания за 4\,500 и корпус за 3\,000. Сумма равна 54\,000 рублей.
+
+При выборе Core i5 с платой B550 программа сообщает о несовпадении сокетов. Если затем выбрать B660, процессор и плата вместе подорожают на 4\,000 рублей по сравнению с первой сборкой. Итог составит 58\,000 рублей.
+
+Тест PartsAndSockets загружает каталог из SQLite в памяти, выбирает первые детали всех категорий и сравнивает сумму с ручным расчётом. Затем заменяет процессор и проверяет исключение. Оба условия выполнены.
+\end{document}

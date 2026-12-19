@@ -1,0 +1,14 @@
+@startuml
+class Player
+Player : +string Name
+Player : +int Games
+Player : +int Wins
+Player : +int Draws
+Player : +Player(string name)
+Player : +void Record(int score, int other)
+class Game
+Game : +List<Player> Players
+Game : +void Add(string name)
+Game : +string Play(Player first, Player second)
+Game "1" o-- "0..*" Player
+@enduml

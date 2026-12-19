@@ -1,12 +1,7 @@
 ﻿namespace Dice;
 
-public class Player
+public partial class Player
 {
-    public string Name { get; }
-    public int Games { get; private set; }
-    public int Wins { get; private set; }
-    public int Draws { get; private set; }
-
     public Player(string name) { Name = name; }
 
     public void Record(int score, int other)
@@ -79,3 +74,4 @@ static class Program
         }
     }
 }
+
